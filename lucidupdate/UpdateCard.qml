@@ -240,7 +240,10 @@ Rectangle {
                                 return card.fresh ? I18n.tr("All done") : I18n.tr("Update installed");
 
                             var what = card.fresh ? I18n.tr("Install") : I18n.tr("Update");
-                            return card.res.reason === "cancelled" ? I18n.tr("%1 stopped", what) : I18n.tr("%1 failed", what);
+                            if (card.res.reason === "cancelled")
+                                return I18n.tr("%1 stopped", what);
+
+                            return card.fresh ? I18n.tr("The install failed") : I18n.tr("The update failed");
                         }
                         color: {
                             if (card.view === "failed" || (card.view === "confirm" && card.beta))
