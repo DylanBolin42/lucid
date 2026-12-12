@@ -5263,5 +5263,10 @@
   "“%1” stays as it is now, and Lens can't revert it any more. The original goes to the trash, freeing %2.": "“%1” şu an olduğu gibi kalıyor ve Lens bunu artık geri döndüremiyor. Orijinal, %2'yi serbest bırakarak çöp kutusuna gider.",
   "” and ask to pair.": "”ve eşleştirmeyi isteyin.",
   "← → to choose  ·  Enter to go  ·  Esc to stay": "← → seçmek · Gitmek için Enter · Kalmak için Esc",
-  "−12 h": "−12 saat"
+  "−12 h": "−12 saat",
+  "Lucid is still installing": "Lucid hâlâ yükleniyor",
+  "Open the installer again (./install.sh) to see it. If it asks something, it waits there for your answer.": "Görmek için yükleyiciyi yeniden açın (./install.sh). Bir şey sorarsa, yanıtınızı orada bekler.",
+  " and runs the installer that comes with it. Your current setup is moved to a backup in ~/.config first, and your settings, pins and widgets carry over. It takes a few minutes, and the installer may ask you things along the way. Your password is needed next.": " ve beraberindeki yükleyiciyi çalıştırır. Mevcut kurulumunuz önce ~/.config içinde bir yedeğe taşınır; ayarlarınız, sabitlenmiş uygulamalarınız ve widget'larınız korunur. Birkaç dakika sürer ve yükleyici yol boyunca size bir şeyler sorabilir. Sırada parolanız gerekiyor.",
+  " stays on that list to go back to, and ./uninstall.sh, beside install.sh, takes Lucid out.": " geri dönmek için o listede kalır ve install.sh'in yanındaki ./uninstall.sh Lucid'i kaldırır.",
+  "another desktop": "başka bir masaüstü"
 }

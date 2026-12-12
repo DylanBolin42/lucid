@@ -5263,5 +5263,10 @@
   "“%1” stays as it is now, and Lens can't revert it any more. The original goes to the trash, freeing %2.": "“%1”保持现在这样，Lens 以后也改不回来了。原图进回收站，腾出 %2。",
   "” and ask to pair.": "”并请求配对。",
   "← → to choose  ·  Enter to go  ·  Esc to stay": "← → 选择  ·  Enter 前往  ·  Esc 留下",
-  "−12 h": "−12 小时"
+  "−12 h": "−12 小时",
+  "Lucid is still installing": "Lucid 仍在安装",
+  "Open the installer again (./install.sh) to see it. If it asks something, it waits there for your answer.": "重新打开安装程序（./install.sh）即可查看。如果它提出问题，会在那里等待你的回答。",
+  " and runs the installer that comes with it. Your current setup is moved to a backup in ~/.config first, and your settings, pins and widgets carry over. It takes a few minutes, and the installer may ask you things along the way. Your password is needed next.": " 并运行随附的安装程序。当前配置会先备份到 ~/.config，设置、固定项和组件都会保留。大约需要几分钟，安装过程中可能会询问你。接下来需要输入密码。",
+  " stays on that list to go back to, and ./uninstall.sh, beside install.sh, takes Lucid out.": " 会留在该列表中，可随时切回；install.sh 旁边的 ./uninstall.sh 可将 Lucid 卸载。",
+  "another desktop": "另一个桌面"
 }

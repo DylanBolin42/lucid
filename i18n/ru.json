@@ -5291,5 +5291,10 @@
   "“%1” stays as it is now, and Lens can't revert it any more. The original goes to the trash, freeing %2.": "«%1» остаётся как есть, и Lens больше не может его вернуть. Оригинал уходит в корзину, освобождая %2.",
   "” and ask to pair.": "» и запросить сопряжение.",
   "← → to choose  ·  Enter to go  ·  Esc to stay": "← → выбрать  ·  Enter — перейти  ·  Esc — остаться",
-  "−12 h": "−12 ч"
+  "−12 h": "−12 ч",
+  "Lucid is still installing": "Lucid всё ещё устанавливается",
+  "Open the installer again (./install.sh) to see it. If it asks something, it waits there for your answer.": "Снова откройте установщик (./install.sh), чтобы увидеть его. Если он что-то спросит, он будет ждать вашего ответа.",
+  " and runs the installer that comes with it. Your current setup is moved to a backup in ~/.config first, and your settings, pins and widgets carry over. It takes a few minutes, and the installer may ask you things along the way. Your password is needed next.": " и запускает прилагаемый установщик. Текущая конфигурация сначала перемещается в резервную копию в ~/.config, а ваши настройки, закреплённые приложения и виджеты сохраняются. Это займёт несколько минут, и установщик может задавать вопросы по ходу. Далее потребуется ваш пароль.",
+  " stays on that list to go back to, and ./uninstall.sh, beside install.sh, takes Lucid out.": " остаётся в этом списке, чтобы вернуться, а ./uninstall.sh рядом с install.sh удаляет Lucid.",
+  "another desktop": "другой рабочий стол"
 }
