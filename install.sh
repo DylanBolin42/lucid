@@ -189,6 +189,26 @@ remember() {
     grep -qs "^$1=" "$BEFORE" || printf '%s=%s\n' "$1" "$2" >> "$BEFORE"
 }
 
+# quickshell warns on startup when the package was built against a different
+# Qt than the one now installed. it is not a warning to ignore: QML loading
+# breaks (for example the WlrLayershell attached type goes missing), the shell
+# exits before drawing anything and a Hyprland session is left with only a
+# cursor. any package can provide the quickshell name and so pass have_pkg -
+# illogical-impulse-quickshell-git does - which is why this asks the binary.
+# the warning is printed before the config is opened, so /dev/null is enough.
+QUICKSHELL_QT_REASON=""
+quickshell_qt_mismatch() {
+    QUICKSHELL_QT_REASON=""
+    command -v quickshell &>/dev/null || return 1
+    local out
+    out=$(timeout 5 quickshell -p /dev/null 2>&1) || true
+    [[ $out == *"Quickshell was built against Qt"* ]] || return 1
+    QUICKSHELL_QT_REASON=$(printf '%s\n' "$out" \
+        | sed -E $'s/\x1b\\[[0-9;]*m//g' \
+        | grep -m1 'Quickshell was built against Qt' || true)
+    [[ -n $QUICKSHELL_QT_REASON ]]
+}
+
 # ---------------------------------------------------------------------- gui
 
 # the window (installer.qml) runs this same script through lucidupdate/updater.py,
@@ -209,8 +229,13 @@ if [[ $WITH_GUI -eq 1 ]]; then
             say "  ${missing[*]}"
             sudo pacman -S --needed "${missing[@]}" || dieL "could not install ${missing[*]}" "无法安装 ${missing[*]}"
         fi
-        sayL "  opening the installer window (./install.sh --terminal stays here)" "  正在打开安装程序窗口（./install.sh --terminal 留在此处）"
-        LUCID_INSTALL_ARGS="${GUI_ARGS[*]}" exec qs -p "$SRC/installer.qml"
+        if quickshell_qt_mismatch; then
+            warnL "  the installed quickshell was built against another Qt and cannot" "  已安装的 quickshell 针对另一个 Qt 构建，"
+            warnL "  load Lucid's shell — carrying on in the terminal" "  无法加载 Lucid 界面——继续在终端里安装"
+        else
+            sayL "  opening the installer window (./install.sh --terminal stays here)" "  正在打开安装程序窗口（./install.sh --terminal 留在此处）"
+            LUCID_INSTALL_ARGS="${GUI_ARGS[*]}" exec qs -p "$SRC/installer.qml"
+        fi
     fi
 fi
 
@@ -488,6 +513,59 @@ else
     else
         DEPS_OK=0
         warnL "skipping. features backed by the missing packages will not work." "已跳过。依赖缺失软件包的功能将无法使用。"
+    fi
+fi
+
+# an installed quickshell is not enough: one built for an older Qt still
+# answers to the name (any package providing it passes have_pkg), but it
+# cannot load Lucid's shell and a Hyprland session started with it shows only
+# a cursor. replace it with the repo build, or rebuild the AUR one, here
+if quickshell_qt_mismatch; then
+    qs_pkg="$(pacman -Qq quickshell 2>/dev/null | head -n 1 || true)"
+    warnL "  quickshell${qs_pkg:+ ($qs_pkg)} is stale: $QUICKSHELL_QT_REASON" "  quickshell${qs_pkg:+（$qs_pkg）}已过期：$QUICKSHELL_QT_REASON"
+    sayL "  it cannot load Lucid's shell — a Hyprland session shows only a cursor." "  它无法加载 Lucid 界面——Hyprland 会话只会显示一个光标。"
+    if [[ $SKIP_DEPS -eq 1 ]]; then
+        DEPS_OK=0
+        sayL "  ${ylw}not replacing it (--skip-deps)${r}" "  ${ylw}不替换（--skip-deps）${r}"
+    elif pacman -Si quickshell &>/dev/null; then
+        # the repo package is built against the repo's Qt, and pacman
+        # replaces a conflicting provider such as illogical-impulse-quickshell-git
+        if askL "  Replace it with the repo's quickshell?" "  用官方仓库的 quickshell 替换它吗？"; then
+            if sudo pacman -S --noconfirm quickshell; then
+                if quickshell_qt_mismatch; then
+                    DEPS_OK=0
+                    warnL "  quickshell still reports a Qt mismatch: $QUICKSHELL_QT_REASON" "  quickshell 仍报告 Qt 不匹配：$QUICKSHELL_QT_REASON"
+                else
+                    sayL "  quickshell replaced with the repo's build" "  quickshell 已替换为官方仓库版本"
+                fi
+            else
+                DEPS_OK=0
+                warnL "  could not replace quickshell — run: sudo pacman -S quickshell" "  无法替换 quickshell——请运行：sudo pacman -S quickshell"
+            fi
+        else
+            DEPS_OK=0
+            warnL "  skipping — the shell will not start until quickshell is rebuilt" "  已跳过——在 quickshell 重建前，界面无法启动"
+        fi
+    elif [[ -n $AUR && -n $qs_pkg ]]; then
+        if askL "  Rebuild $qs_pkg now?" "  现在重建 $qs_pkg 吗？"; then
+            if "$AUR" -S --noconfirm --rebuild "$qs_pkg"; then
+                if quickshell_qt_mismatch; then
+                    DEPS_OK=0
+                    warnL "  quickshell still reports a Qt mismatch: $QUICKSHELL_QT_REASON" "  quickshell 仍报告 Qt 不匹配：$QUICKSHELL_QT_REASON"
+                else
+                    sayL "  $qs_pkg rebuilt" "  $qs_pkg 已重建"
+                fi
+            else
+                DEPS_OK=0
+                warnL "  could not rebuild $qs_pkg — run: $AUR -S --rebuild $qs_pkg" "  无法重建 $qs_pkg——请运行：$AUR -S --rebuild $qs_pkg"
+            fi
+        else
+            DEPS_OK=0
+            warnL "  skipping — the shell will not start until $qs_pkg is rebuilt" "  已跳过——在 $qs_pkg 重建前，界面无法启动"
+        fi
+    else
+        DEPS_OK=0
+        warnL "  rebuild quickshell for the installed Qt (or install quickshell from the repos)" "  请针对当前 Qt 重建 quickshell（或从官方仓库安装 quickshell）"
     fi
 fi
 
