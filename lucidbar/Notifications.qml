@@ -301,6 +301,7 @@ BarPill {
                     width: Theme.barDp(7)
                     height: Theme.barDp(7)
                     radius: height / 2
+                    antialiasing: true
                     color: root.badgeColor
                     opacity: root.dotFace && root.notifCount > 0 ? 1 : 0
                     scale: root.dotFace && root.notifCount > 0 ? 1 : 0.4
@@ -335,6 +336,7 @@ BarPill {
                 height: Theme.barDp(16)
                 width: badge.on ? Math.max(Theme.barDp(16), badgeText.implicitWidth + Theme.barDp(8)) : 0
                 radius: Theme.barDp(999)
+                antialiasing: true
                 color: root.badgeColor
                 opacity: badge.on ? 1 : 0
                 scale: badge.on ? 1 : 0.4
