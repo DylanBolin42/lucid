@@ -1392,12 +1392,24 @@ if [[ $WITH_THEMING -eq 1 ]]; then
     install -m755 "$SRC/support/lucid/gen-light-palette.py" "$LUCID_DIR/gen-light-palette.py"
     install -m755 "$SRC/support/lucid/app-palette.py"      "$LUCID_DIR/app-palette.py"
     install -m755 "$SRC/support/lucid/set-mode.sh"         "$LUCID_DIR/set-mode.sh"
+    install -m755 "$SRC/support/lucid/chrome-launch.sh"    "$LUCID_DIR/chrome-launch.sh"
     install -m755 "$SRC/support/lucid/sync-sddm.sh"        "$LUCID_DIR/sync-sddm.sh"
     install -m755 "$SRC/support/lucid/sync-starship.sh"    "$LUCID_DIR/sync-starship.sh"
     install -m755 "$SRC/support/lucid/setup-zen.sh"        "$LUCID_DIR/setup-zen.sh"
     mkdir -p "$LUCID_DIR/zen" && cp -r "$SRC/support/zen/." "$LUCID_DIR/zen/"
     install -m644 "$SRC/support/lucid/lucid_palette.py"    "$LUCID_DIR/lucid_palette.py"
     install -m755 "$SRC/support/wallpaper/set-wallpaper.sh" "$WALL_SCRIPT_DIR/set-wallpaper.sh"
+    # google chrome: a root-owned BrowserThemeColor policy left by another
+    # shell pins its frame to one colour; the launcher masks that policy file in
+    # a private namespace so Chrome follows the system light/dark mode
+    if [[ -f /usr/share/applications/google-chrome.desktop ]]; then
+        CHROME_APPS="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+        mkdir -p "$CHROME_APPS" "$HOME/.local/bin"
+        sed "s#/usr/bin/google-chrome-stable#$LUCID_DIR/chrome-launch.sh#g" \
+            /usr/share/applications/google-chrome.desktop > "$CHROME_APPS/google-chrome.desktop"
+        ln -sfn "$LUCID_DIR/chrome-launch.sh" "$HOME/.local/bin/google-chrome-stable"
+        sayL "  google chrome -> follows the light/dark mode" "  Google Chrome -> 跟随明暗模式"
+    fi
     # rules you wrote are yours: only ever placed when there are none
     [[ -f "$LUCID_DIR/wallpaper-outputs.conf" ]] || install -m644 "$SRC/support/lucid/wallpaper-outputs.conf" "$LUCID_DIR/wallpaper-outputs.conf"
     # the sddm theme lives outside $HOME, so it is the one thing here that
