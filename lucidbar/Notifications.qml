@@ -73,19 +73,27 @@ BarPill {
     // the lot frosts the gaps and the full width behind the pill, so hand the mask
     // each part instead
     readonly property bool overlayBlurReady: stackSheet.opacity > 0.95
+    // the stack's cards, registered by the delegates, so the mask and the blur
+    // can follow each card and leave the gaps between them clear
+    property var stackSlots: []
     readonly property var overlayRects: {
         const out = [];
         if (!root.overlayOpen)
             return out;
 
-        if (stackList.height > 1)
+        for (var i = 0; i < root.stackSlots.length; i++) {
+            const s = root.stackSlots[i];
+            if (!s || s.height <= 0)
+                continue;
+
             out.push({
-                "x": stackSheet.x + stackList.x,
-                "y": stackSheet.y + stackList.y,
-                "w": stackList.width,
-                "h": stackList.height,
+                "x": stackSheet.x + stackList.x + s.x,
+                "y": stackSheet.y + stackList.y + s.y,
+                "w": s.width,
+                "h": s.height,
                 "r": Theme.radiusLg
             });
+        }
 
         if (overflowPill.width > 1 && overflowSlot.height > 1)
             out.push({
@@ -570,8 +578,17 @@ BarPill {
                             slot.lastY = slot.y;
                         }
                         Component.onCompleted: {
+                            root.stackSlots = root.stackSlots.concat([slot]);
                             slot.lastY = slot.y;
                             enterAnim.start();
+                        }
+                        Component.onDestruction: {
+                            if (root.stackSlots.indexOf(slot) >= 0) {
+                                const me = slot;
+                                root.stackSlots = root.stackSlots.filter((s) => {
+                                    return s !== me;
+                                });
+                            }
                         }
 
                         NotifPopupCard {
